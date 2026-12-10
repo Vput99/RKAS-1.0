@@ -1,62 +1,91 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { supabase } from './lib/supabase';
 import { checkDatabaseConnection, clearLocalData } from './lib/db';
-import { useBudgets, useAddBudget, useUpdateBudget, useDeleteBudget, useSchoolProfile } from './hooks/useRKASQueries';
+import {
+  useBudgets,
+  useAddBudget,
+  useUpdateBudget,
+  useDeleteBudget,
+  useSchoolProfile,
+} from './hooks/useRKASQueries';
 
-// Layout Components
 import Sidebar, { AppTab } from './components/layout/Sidebar';
 import AppContent from './components/layout/AppContent';
 import LoadingScreen from './components/layout/LoadingScreen';
 import InstallPrompt from './components/layout/InstallPrompt';
-
-// Dynamic Components
+import ErrorBoundary from './components/layout/ErrorBoundary';
 import Auth from './components/Auth';
+
 const ChatAssistant = lazy(() => import('./components/ChatAssistant'));
 const SystemMonitor = lazy(() => import('./components/SystemMonitor'));
 
+const VALID_TABS: readonly AppTab[] = [
+  'dashboard',
+  'income',
+  'planning',
+  'spj',
+  'reports',
+  'rapor',
+  'settings',
+  'withdrawal',
+  'evidence',
+  'inventory',
+  'bku',
+  'letters',
+];
+
+interface AppSession {
+  user?: {
+    email?: string;
+  };
+}
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+function getInitialTab(): AppTab {
+  const savedTab = localStorage.getItem('rkas_active_tab');
+  return savedTab && VALID_TABS.includes(savedTab as AppTab)
+    ? (savedTab as AppTab)
+    : 'dashboard';
+}
+
 function App() {
-  const [session, setSession] = useState<any>(null);
+  const [session, setSession] = useState<AppSession | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  
-  // PWA States
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
   const [showIOSPrompt, setShowIOSPrompt] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
 
-  // App State
-  const [activeTab, setActiveTab] = useState<AppTab>(() => {
-      const savedTab = localStorage.getItem('rkas_active_tab');
-      const validTabs = ['dashboard', 'income', 'planning', 'spj', 'reports', 'rapor', 'settings', 'withdrawal', 'evidence', 'inventory', 'bku', 'letters'];
-      return (savedTab && validTabs.includes(savedTab)) ? (savedTab as any) : 'dashboard';
-  });
-
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
 
-  // --- React Query Hooks ---
   const { data: budgets = [], isLoading: budgetsLoading } = useBudgets();
   const { data: schoolProfile = null, isLoading: profileLoading } = useSchoolProfile();
-  
+
   const addBudgetMutation = useAddBudget();
   const updateBudgetMutation = useUpdateBudget();
   const deleteBudgetMutation = useDeleteBudget();
 
   useEffect(() => {
-      localStorage.setItem('rkas_active_tab', activeTab);
+    localStorage.setItem('rkas_active_tab', activeTab);
   }, [activeTab]);
 
   useEffect(() => {
-    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
-    setIsStandalone(isStandaloneMode);
+    const standaloneMedia = window.matchMedia('(display-mode: standalone)').matches;
+    const standaloneNav = Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+    setIsStandalone(standaloneMedia || standaloneNav);
 
     const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIosDevice);
+    setIsIOS(/iphone|ipad|ipod/.test(userAgent));
 
-    const handleBeforeInstallPrompt = (e: any) => {
+    const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -65,61 +94,63 @@ function App() {
 
   useEffect(() => {
     if (!supabase) {
-        setSession({ user: { email: 'guest@local' } });
-        setAuthChecked(true);
-        return;
+      setSession({ user: { email: 'guest@local' } });
+      setAuthChecked(true);
+      return;
     }
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      setSession(currentSession);
       setAuthChecked(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    const checkConnection = async () => {
-      const status = await checkDatabaseConnection();
-      setIsOnline(status);
-    }
-    if (session) checkConnection();
+    if (!session) return;
+    let active = true;
+    checkDatabaseConnection().then((status) => {
+      if (active) setIsOnline(status);
+    });
+    return () => {
+      active = false;
+    };
   }, [session]);
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setSidebarOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const handleInstallClick = async () => {
-    if (isIOS) setShowIOSPrompt(true);
-    else if (deferredPrompt) {
-        deferredPrompt.prompt();
-        setDeferredPrompt(null);
+    if (isIOS) {
+      setShowIOSPrompt(true);
+    } else if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      setDeferredPrompt(null);
     }
   };
 
   const handleLogout = async () => {
-      clearLocalData();
-      if (supabase) await supabase.auth.signOut();
-      window.location.reload(); 
+    clearLocalData();
+    if (supabase) await supabase.auth.signOut();
+    window.location.reload();
   };
 
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 1024) setSidebarOpen(false);
-      else setSidebarOpen(true);
-    };
-    window.addEventListener('resize', handleResize);
-    handleResize();
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   if (!authChecked) return <LoadingScreen />;
-  if (!session) return <Auth onLoginSuccess={() => setSession({user: {email: 'guest'}})} />;
+  if (!session) return <Auth onLoginSuccess={() => setSession({ user: { email: 'guest' } })} />;
 
   return (
     <div className="flex flex-col h-[100dvh] bg-transparent overflow-hidden font-sans">
-      <Sidebar 
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         isSidebarOpen={isSidebarOpen}
@@ -134,19 +165,27 @@ function App() {
       />
 
       <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        <div className="flex-1 overflow-y-auto scrollbar-hide px-4 lg:px-8 pb-24 lg:pb-8">
-          <div className="max-w-[1600px] mx-auto pt-6">
-            <AppContent 
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              data={budgets}
-              schoolProfile={schoolProfile}
-              loading={budgetsLoading || profileLoading}
-              onAdd={async (item) => { await addBudgetMutation.mutateAsync(item); }}
-              onUpdate={async (id, updates) => { await updateBudgetMutation.mutateAsync({ id, updates }); }}
-              onDelete={async (id) => { await deleteBudgetMutation.mutateAsync(id); }}
-              onProfileUpdate={() => {}}
-            />
+        <div className="flex-1 overflow-y-auto scrollbar-hide px-3 sm:px-4 lg:px-8 pb-24 lg:pb-8">
+          <div className="max-w-[1600px] mx-auto pt-4 lg:pt-6">
+            <ErrorBoundary resetKey={activeTab}>
+              <AppContent
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                data={budgets}
+                schoolProfile={schoolProfile}
+                loading={budgetsLoading || profileLoading}
+                onAdd={async (item) => {
+                  await addBudgetMutation.mutateAsync(item);
+                }}
+                onUpdate={async (id, updates) => {
+                  await updateBudgetMutation.mutateAsync({ id, updates });
+                }}
+                onDelete={async (id) => {
+                  await deleteBudgetMutation.mutateAsync(id);
+                }}
+                onProfileUpdate={() => {}}
+              />
+            </ErrorBoundary>
           </div>
         </div>
       </main>

@@ -86,13 +86,13 @@ const LetterListView: React.FC<LetterListViewProps> = ({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total Surat', value: letters.length, color: 'indigo', icon: FileText },
-          { label: 'SPK Ekskul', value: letters.filter(l => l.type === 'ekstrakurikuler').length, color: 'blue', icon: Users },
-          { label: 'SPK Tukang', value: letters.filter(l => l.type === 'tukang').length, color: 'amber', icon: HardHat },
-          { label: 'Sudah Final', value: letters.filter(l => l.status === 'final').length, color: 'emerald', icon: CheckCircle2 },
+          { label: 'Total Surat', value: letters.length, iconClass: 'bg-indigo-50 text-indigo-600', icon: FileText },
+          { label: 'SPK Ekskul', value: letters.filter(l => l.type === 'ekstrakurikuler').length, iconClass: 'bg-blue-50 text-blue-600', icon: Users },
+          { label: 'SPK Tukang', value: letters.filter(l => l.type === 'tukang').length, iconClass: 'bg-amber-50 text-amber-600', icon: HardHat },
+          { label: 'Sudah Final', value: letters.filter(l => l.status === 'final').length, iconClass: 'bg-emerald-50 text-emerald-600', icon: CheckCircle2 },
         ].map(stat => (
           <div key={stat.label} className="bg-white/60 backdrop-blur border border-white/70 rounded-2xl p-4 flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl bg-${stat.color}-50 text-${stat.color}-600 flex items-center justify-center flex-shrink-0`}>
+            <div className={`w-10 h-10 rounded-xl ${stat.iconClass} flex items-center justify-center flex-shrink-0`}>
               <stat.icon size={18} />
             </div>
             <div>

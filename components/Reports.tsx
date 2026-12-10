@@ -219,16 +219,16 @@ const Reports: React.FC<ReportsProps> = ({ data }) => {
         {/* Toggle Buttons */}
         <div className="bg-white/50 backdrop-blur-md p-1.5 rounded-2xl flex overflow-x-auto shadow-sm border border-white/80 relative z-10 mt-4 md:mt-0">
             {[
-                { id: 'realization', icon: List, label: 'Rincian Kegiatan', color: 'blue' },
-                { id: 'recap', icon: Table2, label: 'Rekapitulasi SPJ', color: 'emerald' },
-                { id: 'statement', icon: Upload, label: 'Rekonsiliasi Bank', color: 'indigo' }
+                { id: 'realization', icon: List, label: 'Rincian Kegiatan', activeClass: 'text-blue-600 bg-white shadow-md border border-blue-100' },
+                { id: 'recap', icon: Table2, label: 'Rekapitulasi SPJ', activeClass: 'text-emerald-600 bg-white shadow-md border border-emerald-100' },
+                { id: 'statement', icon: Upload, label: 'Rekonsiliasi Bank', activeClass: 'text-indigo-600 bg-white shadow-md border border-indigo-100' }
             ].map(tab => (
                  <button
                  key={tab.id}
                  onClick={() => setActiveTab(tab.id as any)}
                  className={`relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap overflow-hidden ${
                      activeTab === tab.id 
-                     ? `text-${tab.color}-600 bg-white shadow-md border border-${tab.color}-100` 
+                     ? tab.activeClass 
                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
                  }`}
               >

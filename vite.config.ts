@@ -8,13 +8,22 @@ export default defineConfig({
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          charts: ['recharts'],
-          pdf: ['jspdf', 'jspdf-autotable', 'html2canvas'],
-          utils: ['xlsx', 'framer-motion', 'lucide-react']
-        }
-      }
-    }
-  }
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) {
+            return 'vendor';
+          }
+          if (id.includes('recharts')) return 'charts';
+          if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('pdfjs-dist')) {
+            return 'pdf';
+          }
+          if (id.includes('xlsx')) return 'xlsx';
+          if (id.includes('framer-motion')) return 'motion';
+          if (id.includes('@supabase')) return 'supabase';
+          if (id.includes('lucide-react')) return 'icons';
+          return undefined;
+        },
+      },
+    },
+  },
 });
