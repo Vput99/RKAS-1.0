@@ -653,17 +653,19 @@ const InventoryReports: React.FC<InventoryReportsProps> = ({ budgets, schoolProf
     <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6 pb-8">
       <motion.div
         variants={itemVariants}
-        className="flex flex-col md:flex-row md:items-end justify-between bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm"
+        className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-200/80"
       >
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 bg-teal-50 text-teal-700 text-[11px] font-bold uppercase tracking-wider rounded-md border border-teal-100 flex items-center gap-1">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Stok Opname &amp; Persediaan
+            </h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-50 text-teal-700 text-[11px] font-semibold rounded-md border border-teal-200/70">
               <Package size={12} /> Inventaris
             </span>
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Stok Opname &amp; Persediaan</h2>
-          <p className="text-sm text-slate-500 font-medium mt-1">
-            Manajemen dan pelaporan aset lancar serta barang persediaan.
+          <p className="text-sm text-slate-500">
+            Manajemen dan pelaporan aset lancar, persediaan, mutasi, serta KIB B.
           </p>
         </div>
       </motion.div>
@@ -712,7 +714,7 @@ const InventoryReports: React.FC<InventoryReportsProps> = ({ budgets, schoolProf
 
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden relative min-h-[500px]"
+        className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden relative min-h-[500px]"
       >
         <ReportHeader
           title={activeReportMeta?.title}

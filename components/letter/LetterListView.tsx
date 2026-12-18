@@ -37,46 +37,67 @@ const LetterListView: React.FC<LetterListViewProps> = ({
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 pb-4 border-b border-slate-200/80">
         <div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight">Pembuat Surat</h2>
-          <p className="text-sm text-slate-500 mt-0.5">MOU / Surat Perjanjian Kerja Tenaga Sekolah</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pembuat Surat</h2>
+          <p className="text-sm text-slate-500 mt-0.5">MOU, SPK, daftar honorarium, dan roolstaat tenaga sekolah.</p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <button onClick={() => initForm('ekstrakurikuler')} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-500 to-blue-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-            <Users size={16} /> SPK Ekskul
+          <button
+            type="button"
+            onClick={() => initForm('ekstrakurikuler')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold text-xs shadow-sm transition-colors"
+          >
+            <Users size={15} /> SPK Ekskul
           </button>
-          <button onClick={() => initForm('tukang')} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-amber-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-            <HardHat size={16} /> SPK Tukang
+          <button
+            type="button"
+            onClick={() => initForm('tukang')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-semibold text-xs shadow-sm transition-colors"
+          >
+            <HardHat size={15} className="text-amber-600" /> SPK Tukang
           </button>
-          <button onClick={() => setActiveTab('form-honor')} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-green-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-            <FileText size={16} /> Daftar Honor Ekskul
+          <button
+            type="button"
+            onClick={() => setActiveTab('form-honor')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-semibold text-xs shadow-sm transition-colors"
+          >
+            <FileText size={15} className="text-emerald-600" /> Daftar Honor Ekskul
           </button>
-          <button onClick={() => setActiveTab('form-upah-tukang')} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-amber-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-            <HardHat size={16} /> Daftar Upah Tukang
+          <button
+            type="button"
+            onClick={() => setActiveTab('form-upah-tukang')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-semibold text-xs shadow-sm transition-colors"
+          >
+            <HardHat size={15} className="text-amber-600" /> Daftar Upah Tukang
           </button>
-          <button onClick={() => setActiveTab('form-roolstaat')} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-sky-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-            <Calendar size={16} /> Roolstaat (Absen)
+          <button
+            type="button"
+            onClick={() => setActiveTab('form-roolstaat')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-semibold text-xs shadow-sm transition-colors"
+          >
+            <Calendar size={15} className="text-sky-600" /> Roolstaat (Absen)
           </button>
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Cari nama atau jenis kegiatan..."
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
           />
         </div>
-        <div className="flex gap-1.5 bg-white/70 border border-slate-200 rounded-xl p-1">
+        <div className="flex gap-1 bg-slate-100/90 border border-slate-200 rounded-lg p-1">
           {(['all', 'ekstrakurikuler', 'tukang'] as const).map(t => (
             <button
               key={t}
+              type="button"
               onClick={() => setFilterType(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filterType === t ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${filterType === t ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {t === 'all' ? 'Semua' : t === 'ekstrakurikuler' ? 'Ekskul' : 'Tukang'}
             </button>
@@ -84,20 +105,20 @@ const LetterListView: React.FC<LetterListViewProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {[
-          { label: 'Total Surat', value: letters.length, iconClass: 'bg-indigo-50 text-indigo-600', icon: FileText },
-          { label: 'SPK Ekskul', value: letters.filter(l => l.type === 'ekstrakurikuler').length, iconClass: 'bg-blue-50 text-blue-600', icon: Users },
-          { label: 'SPK Tukang', value: letters.filter(l => l.type === 'tukang').length, iconClass: 'bg-amber-50 text-amber-600', icon: HardHat },
-          { label: 'Sudah Final', value: letters.filter(l => l.status === 'final').length, iconClass: 'bg-emerald-50 text-emerald-600', icon: CheckCircle2 },
+          { label: 'Total Surat', value: letters.length, iconClass: 'bg-teal-50 text-teal-700', icon: FileText },
+          { label: 'SPK Ekskul', value: letters.filter(l => l.type === 'ekstrakurikuler').length, iconClass: 'bg-sky-50 text-sky-700', icon: Users },
+          { label: 'SPK Tukang', value: letters.filter(l => l.type === 'tukang').length, iconClass: 'bg-amber-50 text-amber-700', icon: HardHat },
+          { label: 'Sudah Final', value: letters.filter(l => l.status === 'final').length, iconClass: 'bg-emerald-50 text-emerald-700', icon: CheckCircle2 },
         ].map(stat => (
-          <div key={stat.label} className="bg-white/60 backdrop-blur border border-white/70 rounded-2xl p-4 flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl ${stat.iconClass} flex items-center justify-center flex-shrink-0`}>
-              <stat.icon size={18} />
+          <div key={stat.label} className="bg-white border border-slate-200/90 rounded-xl p-4 flex items-center gap-3 shadow-sm">
+            <div className={`w-9 h-9 rounded-lg ${stat.iconClass} flex items-center justify-center flex-shrink-0`}>
+              <stat.icon size={17} />
             </div>
             <div>
-              <p className="text-2xl font-black text-slate-800">{stat.value}</p>
-              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">{stat.label}</p>
+              <p className="text-xl font-bold tabular-nums text-slate-900">{stat.value}</p>
+              <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
             </div>
           </div>
         ))}

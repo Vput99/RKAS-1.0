@@ -329,7 +329,7 @@ const BudgetPlanning: React.FC<BudgetPlanningProps> = ({ data, profile, onAdd, o
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 flex flex-col"
+      className="space-y-5 flex flex-col"
     >
       <BudgetHeader
         profile={profile}

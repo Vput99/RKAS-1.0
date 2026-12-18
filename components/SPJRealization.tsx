@@ -352,40 +352,37 @@ const SPJRealization: React.FC<SPJRealizationProps> = ({ data, profile, onUpdate
     <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6 pb-8">
       <motion.div
         variants={itemVariants}
-        className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 bg-white p-6 md:p-7 rounded-3xl border border-slate-200/80 shadow-sm"
+        className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 pb-4 border-b border-slate-200/80"
       >
-        <div>
-          <div className="flex items-center gap-2.5 mb-2">
-            <div className="p-2 bg-teal-50 rounded-xl text-teal-700 border border-teal-100">
-              <FileCheck2 size={18} />
-            </div>
-            <span className="px-2.5 py-0.5 bg-teal-50 text-teal-700 text-[11px] font-bold uppercase tracking-wider rounded-md border border-teal-100">
-              SPJ
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Peng-SPJ-an &amp; Realisasi
+            </h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-50 text-teal-700 text-[11px] font-semibold rounded-md border border-teal-200/70">
+              <FileCheck2 size={12} /> SPJ
             </span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Peng-SPJ-an &amp; Realisasi
-          </h2>
-          <p className="text-sm font-medium text-slate-500 mt-1">
-            Input realisasi bulanan sesuai pagu anggaran.
+          <p className="text-sm text-slate-500">
+            Input realisasi bulanan sesuai pagu anggaran sekolah.
           </p>
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
           <input
             type="text"
             placeholder="Cari kegiatan..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition placeholder-slate-400"
+            className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition placeholder-slate-400"
           />
         </div>
       </motion.div>
 
       <motion.div
         variants={itemVariants}
-        className="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm flex overflow-x-auto gap-1.5 scrollbar-hide"
+        className="bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-sm flex overflow-x-auto gap-1 scrollbar-hide"
       >
         {SPJ_MONTHS.map((m, idx) => {
           const monthNum = idx + 1;
@@ -398,10 +395,10 @@ const SPJRealization: React.FC<SPJRealizationProps> = ({ data, profile, onUpdate
                 setViewMonth(monthNum);
                 setSelectedBatchIds([]);
               }}
-              className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex-shrink-0 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex-shrink-0 ${
                 isActive
                   ? 'bg-teal-600 text-white shadow-sm'
-                  : 'bg-slate-50 text-slate-600 hover:bg-teal-50 hover:text-teal-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               {m}

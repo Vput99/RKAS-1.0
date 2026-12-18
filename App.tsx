@@ -10,6 +10,7 @@ import {
 } from './hooks/useRKASQueries';
 
 import Sidebar, { AppTab } from './components/layout/Sidebar';
+import Topbar from './components/layout/Topbar';
 import AppContent from './components/layout/AppContent';
 import LoadingScreen from './components/layout/LoadingScreen';
 import InstallPrompt from './components/layout/InstallPrompt';
@@ -62,6 +63,9 @@ function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isCollapsed, setCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem('rkas_sidebar_collapsed') === 'true';
+  });
   const [isOnline, setIsOnline] = useState(false);
 
   const { data: budgets = [], isLoading: budgetsLoading } = useBudgets();
@@ -76,8 +80,14 @@ function App() {
   }, [activeTab]);
 
   useEffect(() => {
+    localStorage.setItem('rkas_sidebar_collapsed', String(isCollapsed));
+  }, [isCollapsed]);
+
+  useEffect(() => {
     const standaloneMedia = window.matchMedia('(display-mode: standalone)').matches;
-    const standaloneNav = Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+    const standaloneNav = Boolean(
+      (window.navigator as Navigator & { standalone?: boolean }).standalone
+    );
     setIsStandalone(standaloneMedia || standaloneNav);
 
     const userAgent = window.navigator.userAgent.toLowerCase();
@@ -104,7 +114,9 @@ function App() {
       setAuthChecked(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
     });
 
@@ -149,46 +161,62 @@ function App() {
   if (!session) return <Auth onLoginSuccess={() => setSession({ user: { email: 'guest' } })} />;
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-transparent overflow-hidden font-sans">
+    <div className="flex h-[100dvh] bg-slate-50 overflow-hidden font-sans">
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         isSidebarOpen={isSidebarOpen}
         setSidebarOpen={setSidebarOpen}
+        isCollapsed={isCollapsed}
+        setCollapsed={setCollapsed}
         isStandalone={isStandalone}
         deferredPrompt={deferredPrompt}
         isIOS={isIOS}
         handleInstallClick={handleInstallClick}
         handleLogout={handleLogout}
-        session={session}
-        isOnline={isOnline}
+        schoolName={schoolProfile?.name}
+        fiscalYear={schoolProfile?.fiscalYear}
       />
 
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        <div className="flex-1 overflow-y-auto scrollbar-hide px-3 sm:px-4 lg:px-8 pb-24 lg:pb-8">
-          <div className="max-w-[1600px] mx-auto pt-4 lg:pt-6">
-            <ErrorBoundary resetKey={activeTab}>
-              <AppContent
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                data={budgets}
-                schoolProfile={schoolProfile}
-                loading={budgetsLoading || profileLoading}
-                onAdd={async (item) => {
-                  await addBudgetMutation.mutateAsync(item);
-                }}
-                onUpdate={async (id, updates) => {
-                  await updateBudgetMutation.mutateAsync({ id, updates });
-                }}
-                onDelete={async (id) => {
-                  await deleteBudgetMutation.mutateAsync(id);
-                }}
-                onProfileUpdate={() => {}}
-              />
-            </ErrorBoundary>
-          </div>
-        </div>
-      </main>
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <Topbar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          setSidebarOpen={setSidebarOpen}
+          isCollapsed={isCollapsed}
+          setCollapsed={setCollapsed}
+          isStandalone={isStandalone}
+          deferredPrompt={deferredPrompt}
+          isIOS={isIOS}
+          handleInstallClick={handleInstallClick}
+          handleLogout={handleLogout}
+          session={session}
+          isOnline={isOnline}
+          fiscalYear={schoolProfile?.fiscalYear}
+        />
+
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-8">
+          <ErrorBoundary resetKey={activeTab}>
+            <AppContent
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              data={budgets}
+              schoolProfile={schoolProfile}
+              loading={budgetsLoading || profileLoading}
+              onAdd={async (item) => {
+                await addBudgetMutation.mutateAsync(item);
+              }}
+              onUpdate={async (id, updates) => {
+                await updateBudgetMutation.mutateAsync({ id, updates });
+              }}
+              onDelete={async (id) => {
+                await deleteBudgetMutation.mutateAsync(id);
+              }}
+              onProfileUpdate={() => {}}
+            />
+          </ErrorBoundary>
+        </main>
+      </div>
 
       <Suspense fallback={null}>
         <ChatAssistant budgets={budgets} />

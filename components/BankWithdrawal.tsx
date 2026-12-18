@@ -312,72 +312,79 @@ const BankWithdrawal: React.FC<BankWithdrawalProps> = ({ data, profile, onUpdate
     };
 
     return (
-        <motion.div variants={containerVariants} initial="hidden" animate="show" className="relative space-y-6 pb-12 w-full max-w-[1500px] mx-auto min-h-[90vh]">
-            <div className="absolute top-0 right-0 w-full h-[800px] bg-gradient-to-b from-indigo-50/40 via-blue-50/20 to-transparent pointer-events-none -z-10 rounded-t-[4rem]" />
-            <div className="absolute -top-[10%] -right-[10%] w-[60vh] h-[60vh] bg-blue-400/10 rounded-full blur-[120px] pointer-events-none -z-10 animate-pulse" />
-            
-            <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between bg-white/40 backdrop-blur-2xl p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_40px_rgba(0,0,0,0.03)] relative overflow-hidden group">
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-8">
-                    <div className="relative">
-                        <div className="absolute inset-0 bg-blue-600 blur-2xl opacity-20 group-hover:opacity-30 transition-opacity" />
-                        <div className="p-5 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-3xl shadow-xl shadow-blue-500/20 text-white shrink-0 relative">
-                            <Landmark size={36} className="drop-shadow-md" strokeWidth={2} />
-                        </div>
+        <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-5 pb-8 w-full">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-200/80">
+                <div className="space-y-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Pengajuan Pencairan BOSP</h2>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/70">
+                            <Landmark size={12} /> Pencairan Bank
+                        </span>
                     </div>
-                    <div>
-                        <div className="flex items-center gap-3 mb-3">
-                            <span className="px-3 py-1 bg-indigo-50/50 backdrop-blur border border-indigo-100 text-indigo-600 text-[10px] font-black uppercase tracking-[0.3em] rounded-full shadow-sm">Modul Keuangan</span>
-                            <div className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pencairan Bank</span>
-                        </div>
-                        <h2 className="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">Pengajuan Pencairan <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">BOSP</span></h2>
-                        <p className="text-sm text-slate-500 font-medium mt-1">Kelola dan cetak rincian transfer bank dengan aman dan sistematis.</p>
-                    </div>
+                    <p className="text-sm text-slate-500">Kelola dan cetak rincian transfer bank, surat kuasa, pemindahbukuan, serta arsip pencairan.</p>
                 </div>
-                <div className="hidden lg:block absolute -right-12 -top-12 opacity-[0.03] pointer-events-none z-0"><Landmark size={320} /></div>
-            </motion.div>
+            </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-                <motion.div variants={itemVariants} className="xl:col-span-1 flex flex-col gap-6">
-                    <motion.div whileHover={{ y: -8, scale: 1.01 }} className="bg-slate-900 rounded-[2.5rem] p-8 shadow-2xl shadow-indigo-900/20 text-white relative overflow-hidden flex flex-col justify-center min-h-[240px] group border border-white/10">
-                        <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-indigo-600 via-blue-700 to-purple-800 opacity-80" />
-                        <div className="relative z-10">
-                            <div className="flex items-center justify-between mb-6">
-                                <p className="text-[10px] font-black text-indigo-100 uppercase tracking-[0.3em]">Total Terpilih</p>
-                                <div className="p-2.5 bg-white/10 rounded-2xl"><Calculator size={15} /></div>
-                            </div>
-                            <h2 className="text-3xl font-black mb-4 tracking-tighter">{formatRupiah(totalSelectedAmount)}</h2>
-                            <div className="p-4 bg-black/20 rounded-2xl border border-white/5">
-                                <p className="text-[11px] text-indigo-100 font-bold italic">"# {getTerbilang(totalSelectedAmount)} Rupiah #"</p>
-                            </div>
+            <div className="grid grid-cols-1 xl:grid-cols-4 gap-5">
+                <motion.div variants={itemVariants} className="xl:col-span-1 flex flex-col gap-4">
+                    <div className="bg-slate-900 rounded-xl p-5 shadow-sm text-white border border-slate-800">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-semibold text-teal-300 uppercase tracking-wider">Total Terpilih</p>
+                            <div className="p-1.5 bg-slate-800 rounded-lg text-teal-300"><Calculator size={15} /></div>
                         </div>
-                    </motion.div>
+                        <h3 className="text-2xl font-bold tabular-nums tracking-tight mb-3">{formatRupiah(totalSelectedAmount)}</h3>
+                        <div className="p-3 bg-slate-800/80 rounded-lg border border-slate-700/80">
+                            <p className="text-[11px] text-slate-200 italic leading-relaxed">&ldquo;# {getTerbilang(totalSelectedAmount)} Rupiah #&rdquo;</p>
+                        </div>
+                    </div>
 
-                    <div className="bg-white/40 backdrop-blur-2xl p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_30px_rgba(0,0,0,0.02)]">
-                        <div className="relative space-y-6">
-                            <div>
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2.5 ml-1 block">No Cek / Giro</label>
-                                <input type="text" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-[1.5rem] outline-none focus:ring-4 focus:ring-indigo-500/10 font-mono text-sm shadow-sm" value={chequeNo} onChange={e => setChequeNo(e.target.value)} placeholder="Masukkan No. Cek" />
-                            </div>
-                            <div>
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2.5 ml-1 block">Tanggal Pencairan</label>
-                                <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-[1.5rem] outline-none focus:ring-4 focus:ring-indigo-500/10 font-mono text-sm shadow-sm" value={withdrawDate} onChange={e => setWithdrawDate(e.target.value)} />
-                            </div>
+                    <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm space-y-4">
+                        <div>
+                            <label className="text-xs font-semibold text-slate-600 mb-1.5 block">No Cek / Giro</label>
+                            <input
+                                type="text"
+                                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 font-mono text-sm"
+                                value={chequeNo}
+                                onChange={e => setChequeNo(e.target.value)}
+                                placeholder="Masukkan No. Cek"
+                            />
+                        </div>
+                        <div>
+                            <label className="text-xs font-semibold text-slate-600 mb-1.5 block">Tanggal Pencairan</label>
+                            <input
+                                type="date"
+                                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 font-mono text-sm"
+                                value={withdrawDate}
+                                onChange={e => setWithdrawDate(e.target.value)}
+                            />
                         </div>
                     </div>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="xl:col-span-3 space-y-6">
-                    <div className="glass-panel rounded-[2rem] border border-white/90 shadow-2xl bg-white/60 backdrop-blur-3xl overflow-hidden flex flex-col min-h-[600px]">
-                        <div className="flex flex-wrap bg-slate-50/50 p-2 gap-2 border-b border-slate-100">
-                            {['rincian', 'surat_kuasa', 'pemindahbukuan', 'riwayat'].map(tab => (
-                                <button key={tab} onClick={() => setActiveTab(tab as any)} className={`relative flex-1 py-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all rounded-2xl ${activeTab === tab ? 'text-white' : 'text-slate-400'}`}>
-                                    {activeTab === tab && <motion.div layoutId="activeTabP" className="absolute inset-0 bg-indigo-600 rounded-2xl shadow-lg" />}
-                                    <span className="relative z-10">{tab.replace('_', ' ')}</span>
+                <motion.div variants={itemVariants} className="xl:col-span-3">
+                    <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col min-h-[560px]">
+                        <div className="flex flex-wrap bg-slate-50 p-1.5 gap-1 border-b border-slate-200/80">
+                            {[
+                                { id: 'rincian', label: 'Rincian Transfer' },
+                                { id: 'surat_kuasa', label: 'Surat Kuasa' },
+                                { id: 'pemindahbukuan', label: 'Pemindahbukuan' },
+                                { id: 'riwayat', label: 'Riwayat' }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab.id as any)}
+                                    className={`flex-1 min-w-[120px] py-2 px-3 text-xs font-semibold transition-colors rounded-lg ${
+                                        activeTab === tab.id
+                                            ? 'bg-teal-600 text-white shadow-sm'
+                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                                    }`}
+                                >
+                                    {tab.label}
                                 </button>
                             ))}
                         </div>
-                        <div className="p-6">
+                        <div className="p-5">
                             {activeTab === 'rincian' && (
                                 <RincianTab
                                     {...{ startMonth, setStartMonth, endMonth, setEndMonth, searchTerm, setSearchTerm, accountCodeFilter, setAccountCodeFilter, isGroupingEnabled, setIsGroupingEnabled, selectedBudgetIds, toggleSelectAll, isAllSelected, filteredRealizations, toggleSelection, recipientDetails, handleRecipientChange, setIsTaxModalOpen, bulkName, setBulkName, bulkAccount, setBulkAccount, handleArchiveData, setIsPreviewOpen, handlePrintAndArchive, totalSelectedAmount, isSaving }}

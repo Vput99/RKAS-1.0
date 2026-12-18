@@ -34,7 +34,7 @@ const SPJTable: React.FC<SPJTableProps> = ({
   return (
     <motion.div
       variants={variants}
-      className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden relative"
+      className="bg-white rounded-xl shadow-sm border border-slate-200/90 overflow-hidden relative"
     >
       <div className="px-6 py-4 bg-slate-50/70 border-b border-slate-200/70 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-2.5">

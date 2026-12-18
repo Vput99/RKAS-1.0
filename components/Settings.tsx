@@ -177,46 +177,52 @@ const Settings: React.FC<SettingsProps> = () => {
   );
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6 max-w-5xl mx-auto pb-10 px-4">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6 max-w-5xl mx-auto pb-8">
       {/* Header */}
-      <div className="bg-white/60 backdrop-blur-xl p-6 rounded-[2rem] border border-white/80 shadow-xl relative overflow-hidden">
-        <div className="relative z-10 flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded-lg border border-slate-200 flex items-center gap-1">
-                <SettingsIcon size={12}/> Sistem
-              </span>
-            </div>
-            <h2 className="text-2xl font-black text-slate-800 tracking-tight">Pengaturan Sekolah</h2>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pengaturan Sekolah</h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] font-semibold rounded-md border border-slate-200">
+              <SettingsIcon size={12} /> Sistem
+            </span>
           </div>
-          <button onClick={handleLogout} className="text-rose-500 bg-rose-50 hover:bg-rose-100 border border-rose-100 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
-            <LogOut size={16} /> Keluar
-          </button>
+          <p className="text-sm text-slate-500">Kelola profil sekolah, kode rekening, konfigurasi AI, dan koneksi database.</p>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-1.5 text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-lg text-xs font-semibold shadow-sm transition-colors self-start sm:self-auto"
+        >
+          <LogOut size={15} /> Keluar Sesi
+        </button>
       </div>
 
       {/* Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white/60 backdrop-blur-md rounded-3xl shadow-lg border border-white p-5 flex items-center gap-4">
-          <div className="bg-blue-100 p-3 rounded-2xl text-blue-600"><UserCircle size={28} /></div>
-          <div>
-            <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Akun Login</p>
-            <p className="text-sm font-black text-slate-800 tracking-tight">{userEmail}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200/90 p-5 flex items-center gap-3.5">
+          <div className="bg-teal-50 p-2.5 rounded-lg text-teal-700 border border-teal-200/60"><UserCircle size={22} /></div>
+          <div className="min-w-0">
+            <p className="text-xs text-slate-500 font-medium">Akun Login</p>
+            <p className="text-sm font-bold text-slate-900 truncate">{userEmail}</p>
           </div>
         </div>
-        <div className={`rounded-3xl shadow-lg border p-5 flex items-center justify-between gap-4 backdrop-blur-md ${isConnected ? 'bg-emerald-50/60 border-emerald-100/50' : 'bg-orange-50/60 border-orange-100/50'}`}>
-          <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-2xl ${isConnected ? 'bg-emerald-200 text-emerald-700' : 'bg-orange-200 text-orange-700'}`}>
-              <Database size={28} />
+        <div className={`rounded-xl shadow-sm border p-5 flex items-center justify-between gap-3 ${isConnected ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-amber-50/60 border-amber-200/80'}`}>
+          <div className="flex items-center gap-3.5">
+            <div className={`p-2.5 rounded-lg ${isConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+              <Database size={22} />
             </div>
-            <h3 className="font-black text-sm">{isConnected ? 'Terhubung Cloud' : 'Mode Offline'}</h3>
+            <div>
+              <p className="text-xs text-slate-500 font-medium">Status Database</p>
+              <h3 className="font-bold text-sm text-slate-900">{isConnected ? 'Terhubung Cloud' : 'Mode Offline'}</h3>
+            </div>
           </div>
-          {isConnected ? <Wifi className="text-emerald-500" size={20} /> : <WifiOff className="text-orange-500" size={20} />}
+          {isConnected ? <Wifi className="text-emerald-600" size={18} /> : <WifiOff className="text-amber-600" size={18} />}
         </div>
-        <div className="bg-white/60 backdrop-blur-md rounded-3xl shadow-lg border border-white p-5 flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-             <div className="bg-indigo-100 p-2 rounded-xl text-indigo-600"><BrainCircuit size={20} /></div>
-             <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">AI Performance & Model</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200/90 p-5 flex flex-col gap-3">
+          <div className="flex items-center gap-2.5">
+             <div className="bg-teal-50 p-2 rounded-lg text-teal-700 border border-teal-200/60"><BrainCircuit size={18} /></div>
+             <p className="text-xs text-slate-700 font-bold">AI Performance &amp; Model</p>
           </div>
           <div className="space-y-2">
             <label className="block text-[10px] font-bold text-slate-500 uppercase ml-1">AI API Key (Gemini)</label>

@@ -29,9 +29,9 @@ interface AppContentProps {
 }
 
 const ModuleLoader = ({ label }: { label: string }) => (
-  <div className="flex flex-col items-center justify-center min-h-[320px] gap-3 text-teal-700">
-    <div className="w-9 h-9 border-[3px] border-teal-100 border-t-teal-600 rounded-full animate-spin" />
-    <p className="font-semibold tracking-wide text-xs text-slate-500">{label}</p>
+  <div className="flex flex-col items-center justify-center min-h-[340px] gap-3 text-teal-700">
+    <div className="w-8 h-8 border-[3px] border-slate-200 border-t-teal-600 rounded-full animate-spin" />
+    <p className="font-medium text-xs text-slate-500">{label}</p>
   </div>
 );
 
@@ -47,65 +47,63 @@ const AppContent = ({
   onProfileUpdate,
 }: AppContentProps) => {
   return (
-    <div className="flex-1 relative rounded-2xl md:rounded-3xl glass-card p-4 md:p-7 animate-fade-in-up">
-      <div className="max-w-7xl mx-auto h-full relative">
-        {loading ? (
-          <ModuleLoader label="Menyinkronkan data..." />
-        ) : (
-          <AnimatePresence mode="wait">
-            <Suspense fallback={<ModuleLoader label="Memuat modul..." />}>
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="min-h-full pb-8"
-              >
-                {activeTab === 'dashboard' && <Dashboard data={data} profile={schoolProfile} />}
-                {activeTab === 'rapor' && (
-                  <RaporPendidikan onAddBudget={onAdd} budgetData={data} profile={schoolProfile} />
-                )}
-                {activeTab === 'income' && (
-                  <TransactionTable
-                    type={TransactionType.INCOME}
-                    data={data}
-                    onAdd={onAdd}
-                    onDelete={onDelete}
-                  />
-                )}
-                {activeTab === 'planning' && (
-                  <BudgetPlanning
-                    data={data}
-                    profile={schoolProfile}
-                    onAdd={onAdd}
-                    onUpdate={onUpdate}
-                    onDelete={onDelete}
-                  />
-                )}
-                {activeTab === 'withdrawal' && (
-                  <BankWithdrawal data={data} profile={schoolProfile} onUpdate={onUpdate} />
-                )}
-                {activeTab === 'spj' && (
-                  <SPJRealization data={data} profile={schoolProfile} onUpdate={onUpdate} />
-                )}
-                {activeTab === 'evidence' && (
-                  <EvidenceTemplates budgets={data} onUpdate={onUpdate} />
-                )}
-                {activeTab === 'reports' && <Reports data={data} />}
-                {activeTab === 'inventory' && (
-                  <InventoryReports budgets={data} schoolProfile={schoolProfile!} />
-                )}
-                {activeTab === 'bku' && (
-                  <BKU data={data} profile={schoolProfile} onBack={() => setActiveTab('dashboard')} />
-                )}
-                {activeTab === 'letters' && <LetterMaker schoolProfile={schoolProfile} />}
-                {activeTab === 'settings' && <Settings onProfileUpdate={onProfileUpdate} />}
-              </motion.div>
-            </Suspense>
-          </AnimatePresence>
-        )}
-      </div>
+    <div className="w-full max-w-[1440px] mx-auto">
+      {loading ? (
+        <ModuleLoader label="Menyinkronkan data..." />
+      ) : (
+        <AnimatePresence mode="wait">
+          <Suspense fallback={<ModuleLoader label="Memuat modul..." />}>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="min-h-full pb-6"
+            >
+              {activeTab === 'dashboard' && <Dashboard data={data} profile={schoolProfile} />}
+              {activeTab === 'rapor' && (
+                <RaporPendidikan onAddBudget={onAdd} budgetData={data} profile={schoolProfile} />
+              )}
+              {activeTab === 'income' && (
+                <TransactionTable
+                  type={TransactionType.INCOME}
+                  data={data}
+                  onAdd={onAdd}
+                  onDelete={onDelete}
+                />
+              )}
+              {activeTab === 'planning' && (
+                <BudgetPlanning
+                  data={data}
+                  profile={schoolProfile}
+                  onAdd={onAdd}
+                  onUpdate={onUpdate}
+                  onDelete={onDelete}
+                />
+              )}
+              {activeTab === 'withdrawal' && (
+                <BankWithdrawal data={data} profile={schoolProfile} onUpdate={onUpdate} />
+              )}
+              {activeTab === 'spj' && (
+                <SPJRealization data={data} profile={schoolProfile} onUpdate={onUpdate} />
+              )}
+              {activeTab === 'evidence' && (
+                <EvidenceTemplates budgets={data} onUpdate={onUpdate} />
+              )}
+              {activeTab === 'reports' && <Reports data={data} />}
+              {activeTab === 'inventory' && (
+                <InventoryReports budgets={data} schoolProfile={schoolProfile!} />
+              )}
+              {activeTab === 'bku' && (
+                <BKU data={data} profile={schoolProfile} onBack={() => setActiveTab('dashboard')} />
+              )}
+              {activeTab === 'letters' && <LetterMaker schoolProfile={schoolProfile} />}
+              {activeTab === 'settings' && <Settings onProfileUpdate={onProfileUpdate} />}
+            </motion.div>
+          </Suspense>
+        </AnimatePresence>
+      )}
     </div>
   );
 };

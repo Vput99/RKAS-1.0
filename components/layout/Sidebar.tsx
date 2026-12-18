@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   LayoutDashboard,
   Wallet,
@@ -10,13 +10,13 @@ import {
   FileText,
   ShoppingBag,
   FilePenLine,
-  ChevronDown,
-  User,
   Menu,
   BookOpen,
   FileBarChart,
   X,
   Download,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LogoRKAS from '../LogoRKAS';
@@ -35,26 +35,19 @@ export type AppTab =
   | 'bku'
   | 'letters';
 
-interface SidebarProps {
-  activeTab: AppTab;
-  setActiveTab: (tab: AppTab) => void;
-  isSidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
-  isStandalone: boolean;
-  deferredPrompt: Event | null;
-  isIOS: boolean;
-  handleInstallClick: () => void;
-  handleLogout: () => void;
-  session: { user?: { email?: string } } | null;
-  isOnline: boolean;
+export interface NavItemConfig {
+  id: AppTab;
+  label: string;
+  group: string;
+  icon: typeof LayoutDashboard;
 }
 
-interface NavGroup {
+export interface NavGroup {
   name: string;
   items: { id: AppTab; label: string; icon: typeof LayoutDashboard }[];
 }
 
-const NAV_GROUPS: NavGroup[] = [
+export const NAV_GROUPS: NavGroup[] = [
   {
     name: 'Utama',
     items: [
@@ -88,6 +81,21 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+export const TAB_META: Record<AppTab, { label: string; group: string }> = {
+  dashboard: { label: 'Dashboard', group: 'Utama' },
+  rapor: { label: 'Rapor Pendidikan', group: 'Utama' },
+  income: { label: 'Pendapatan BOS', group: 'Anggaran' },
+  planning: { label: 'Penyusunan RKAS', group: 'Anggaran' },
+  withdrawal: { label: 'Pencairan Dana', group: 'Anggaran' },
+  spj: { label: 'Pencatatan SPJ', group: 'Realisasi' },
+  evidence: { label: 'Manajemen Bukti', group: 'Realisasi' },
+  inventory: { label: 'Stok Opname', group: 'Realisasi' },
+  letters: { label: 'Pembuat Surat', group: 'Realisasi' },
+  bku: { label: 'Buku Kas Umum', group: 'Laporan' },
+  reports: { label: 'Pelaporan BOS', group: 'Laporan' },
+  settings: { label: 'Pengaturan', group: 'Sistem' },
+};
+
 const MOBILE_BOTTOM_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
   { id: 'income', label: 'BOS', icon: Wallet },
@@ -95,257 +103,187 @@ const MOBILE_BOTTOM_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashb
   { id: 'reports', label: 'Laporan', icon: FileBarChart },
 ];
 
+interface SidebarProps {
+  activeTab: AppTab;
+  setActiveTab: (tab: AppTab) => void;
+  isSidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+  isCollapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
+  isStandalone: boolean;
+  deferredPrompt: Event | null;
+  isIOS: boolean;
+  handleInstallClick: () => void;
+  handleLogout: () => void;
+  schoolName?: string;
+  fiscalYear?: string;
+}
+
 const Sidebar = ({
   activeTab,
   setActiveTab,
   isSidebarOpen,
   setSidebarOpen,
+  isCollapsed,
+  setCollapsed,
   isStandalone,
   deferredPrompt,
   isIOS,
   handleInstallClick,
   handleLogout,
-  session,
-  isOnline,
+  schoolName,
+  fiscalYear,
 }: SidebarProps) => {
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const navRef = useRef<HTMLElement | null>(null);
-
-  const userName = session?.user?.email?.split('@')[0] || 'Admin';
-  const displayName = userName.charAt(0).toUpperCase() + userName.slice(1);
   const canInstall = !isStandalone && (Boolean(deferredPrompt) || isIOS);
 
   useEffect(() => {
+    if (!isSidebarOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveMenu(null);
-        setAccountOpen(false);
-        setSidebarOpen(false);
-      }
+      if (e.key === 'Escape') setSidebarOpen(false);
     };
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setActiveMenu(null);
-        setAccountOpen(false);
-      }
-    };
-
     document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [setSidebarOpen]);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isSidebarOpen, setSidebarOpen]);
 
   const handleSelectTab = (tab: AppTab) => {
     setActiveTab(tab);
-    setActiveMenu(null);
     setSidebarOpen(false);
   };
 
   return (
     <>
-      <nav
-        ref={navRef}
-        aria-label="Navigasi utama"
-        className="w-full glass-panel border-b border-slate-200/80 sticky top-0 z-[60] px-4 lg:px-8 h-16 lg:h-[72px] flex items-center justify-between shadow-sm"
+      {/* Desktop Collapsible Sidebar (shadcn-admin style) */}
+      <aside
+        aria-label="Navigasi samping"
+        className={`hidden lg:flex flex-col shrink-0 bg-white border-r border-slate-200/90 transition-[width] duration-200 ease-out h-full select-none ${
+          isCollapsed ? 'w-[68px]' : 'w-64'
+        }`}
       >
-        {/* Left: Brand & Main Nav */}
-        <div className="flex items-center gap-6 lg:gap-8">
+        {/* Brand Header */}
+        <div
+          className={`h-14 border-b border-slate-200/80 flex items-center shrink-0 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
           <button
             type="button"
             onClick={() => handleSelectTab('dashboard')}
-            className="flex items-center gap-3 rounded-xl text-left focus-visible:outline-teal-600"
+            title="RKAS Pintar SD"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-lg"
           >
-            <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shadow-sm bg-slate-900 border border-slate-700/60 transition-transform hover:scale-105">
-              <LogoRKAS className="w-9 h-9" />
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-slate-900 border border-slate-800 shrink-0">
+              <LogoRKAS className="w-7 h-7" />
             </div>
-            <div className="hidden xl:block">
-              <h1 className="text-base font-extrabold text-slate-900 leading-none">
-                RKAS <span className="text-teal-600">Pintar</span>
-              </h1>
-              <p className="text-[10px] font-semibold text-slate-500 mt-0.5 uppercase tracking-wider">
-                Keuangan Sekolah
-              </p>
-            </div>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 leading-tight truncate">
+                  RKAS <span className="text-teal-600">Pintar</span>
+                </p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  {schoolName || `TA ${fiscalYear || '2026'}`}
+                </p>
+              </div>
+            )}
           </button>
 
-          <div className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70">
-            {NAV_GROUPS.map((group) => {
-              const isGroupActive = group.items.some((i) => i.id === activeTab);
-              const isOpen = activeMenu === group.name;
-
-              return (
-                <div
-                  key={group.name}
-                  className="relative"
-                  onMouseEnter={() => setActiveMenu(group.name)}
-                  onMouseLeave={() => setActiveMenu(null)}
-                >
-                  <button
-                    type="button"
-                    aria-haspopup="menu"
-                    aria-expanded={isOpen}
-                    onClick={() => setActiveMenu(isOpen ? null : group.name)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition-colors ${
-                      isGroupActive
-                        ? 'bg-white text-teal-700 shadow-sm'
-                        : 'text-slate-600 hover:text-teal-700 hover:bg-white/60'
-                    }`}
-                  >
-                    {group.name}
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        role="menu"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 6 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 mt-1.5 w-56 bg-white rounded-xl shadow-xl border border-slate-200/80 p-1.5 z-50"
-                      >
-                        {group.items.map((item) => {
-                          const isActive = activeTab === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              role="menuitem"
-                              type="button"
-                              onClick={() => handleSelectTab(item.id)}
-                              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors ${
-                                isActive
-                                  ? 'bg-teal-50 text-teal-700'
-                                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                              }`}
-                            >
-                              <item.icon size={17} />
-                              <span className="text-sm font-semibold">{item.label}</span>
-                              {isActive && (
-                                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-600" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-
+          {!isCollapsed && (
             <button
               type="button"
-              onClick={() => handleSelectTab('settings')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 transition-colors ${
-                activeTab === 'settings'
-                  ? 'bg-white text-teal-700 shadow-sm'
-                  : 'text-slate-600 hover:text-teal-700 hover:bg-white/60'
-              }`}
+              onClick={() => setCollapsed(true)}
+              title="Perkecil sidebar"
+              aria-label="Perkecil sidebar"
+              className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
-              <SettingsIcon size={15} />
-              Pengaturan
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Install PWA + User Section */}
-        <div className="flex items-center gap-3">
-          {canInstall && (
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/70 text-xs font-bold transition-colors"
-            >
-              <Download size={14} />
-              Install App
+              <PanelLeftClose size={16} />
             </button>
           )}
+        </div>
 
-          <div className="text-right hidden md:block">
-            <p className="text-sm font-bold text-slate-900 leading-none">{displayName}</p>
-            <div className="flex items-center justify-end gap-1.5 mt-1">
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`}
-              />
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                {isOnline ? 'Online' : 'Offline'}
-              </span>
+        {/* Navigation Groups */}
+        <div className="flex-1 overflow-y-auto py-3 px-2.5 space-y-4 scrollbar-hide">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.name}>
+              {!isCollapsed ? (
+                <p className="px-2.5 mb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  {group.name}
+                </p>
+              ) : (
+                <div className="h-px bg-slate-100 my-2 mx-1" />
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={isCollapsed ? item.label : undefined}
+                      onClick={() => handleSelectTab(item.id)}
+                      className={`w-full flex items-center rounded-lg text-sm font-medium transition-colors ${
+                        isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-2'
+                      } ${
+                        isActive
+                          ? 'bg-teal-50 text-teal-700 font-semibold'
+                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                      }`}
+                    >
+                      <item.icon
+                        size={17}
+                        className={isActive ? 'text-teal-600 shrink-0' : 'text-slate-500 shrink-0'}
+                      />
+                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ))}
+        </div>
 
-          <div className="relative">
+        {/* Footer Actions */}
+        <div className="border-t border-slate-200/80 p-2.5 space-y-1 shrink-0">
+          {isCollapsed && (
             <button
               type="button"
-              aria-label="Menu akun"
-              aria-haspopup="menu"
-              aria-expanded={accountOpen}
-              onClick={() => setAccountOpen((prev) => !prev)}
-              className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-teal-700 border border-slate-200 shadow-sm hover:border-teal-300 transition-colors"
+              onClick={() => setCollapsed(false)}
+              title="Perluas sidebar"
+              aria-label="Perluas sidebar"
+              className="w-full h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
             >
-              <User size={19} />
+              <PanelLeftOpen size={17} />
             </button>
-
-            <AnimatePresence>
-              {accountOpen && (
-                <motion.div
-                  role="menu"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute top-full right-0 mt-1.5 w-52 bg-white rounded-xl shadow-xl border border-slate-200/80 p-1.5 z-50"
-                >
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="text-xs font-bold text-slate-900 truncate">{displayName}</p>
-                    <p className="text-[11px] text-slate-500 truncate">
-                      {session?.user?.email || 'Mode Lokal'}
-                    </p>
-                  </div>
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={() => {
-                      setAccountOpen(false);
-                      handleSelectTab('settings');
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-semibold text-sm text-left"
-                  >
-                    <SettingsIcon size={16} />
-                    Pengaturan Sekolah
-                  </button>
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors font-semibold text-sm text-left"
-                  >
-                    <LogOut size={16} />
-                    Keluar Sesi
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
+          )}
           <button
             type="button"
-            aria-label="Buka menu navigasi"
-            className="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
-            onClick={() => setSidebarOpen(true)}
+            title={isCollapsed ? 'Pengaturan' : undefined}
+            onClick={() => handleSelectTab('settings')}
+            className={`w-full flex items-center rounded-lg text-sm font-medium transition-colors ${
+              isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-2'
+            } ${
+              activeTab === 'settings'
+                ? 'bg-teal-50 text-teal-700 font-semibold'
+                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+            }`}
           >
-            <Menu size={22} />
+            <SettingsIcon
+              size={17}
+              className={activeTab === 'settings' ? 'text-teal-600 shrink-0' : 'text-slate-500 shrink-0'}
+            />
+            {!isCollapsed && <span>Pengaturan</span>}
+          </button>
+          <button
+            type="button"
+            title={isCollapsed ? 'Keluar Sesi' : undefined}
+            onClick={handleLogout}
+            className={`w-full flex items-center rounded-lg text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors ${
+              isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-2'
+            }`}
+          >
+            <LogOut size={17} className="shrink-0" />
+            {!isCollapsed && <span>Keluar Sesi</span>}
           </button>
         </div>
-      </nav>
+      </aside>
 
       {/* Mobile Drawer */}
       <AnimatePresence>
@@ -355,7 +293,7 @@ const Sidebar = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] lg:hidden"
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-[70] lg:hidden"
               onClick={() => setSidebarOpen(false)}
             />
             <motion.aside
@@ -363,45 +301,45 @@ const Sidebar = ({
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed inset-y-0 left-0 w-[280px] bg-white z-[80] lg:hidden p-5 flex flex-col shadow-2xl rounded-r-2xl"
+              transition={{ type: 'spring', damping: 30, stiffness: 280 }}
+              className="fixed inset-y-0 left-0 w-[272px] bg-white z-[80] lg:hidden flex flex-col shadow-2xl border-r border-slate-200"
             >
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shadow-sm bg-slate-900 border border-slate-700/60">
-                    <LogoRKAS className="w-8 h-8" />
+              <div className="h-14 px-4 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-slate-900 border border-slate-800">
+                    <LogoRKAS className="w-7 h-7" />
                   </div>
-                  <span className="font-extrabold text-slate-900">RKAS Pintar</span>
+                  <span className="font-bold text-sm text-slate-900">RKAS Pintar</span>
                 </div>
                 <button
                   type="button"
                   aria-label="Tutup menu"
                   onClick={() => setSidebarOpen(false)}
-                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
                 >
-                  <X size={20} />
+                  <X size={19} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto space-y-5 pr-1 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-3 space-y-5 scrollbar-hide">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.name}>
-                    <h3 className="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    <h3 className="px-2.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                       {group.name}
                     </h3>
-                    <div className="space-y-1">
+                    <div className="space-y-0.5">
                       {group.items.map((item) => (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => handleSelectTab(item.id)}
-                          className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                          className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg font-medium text-sm transition-colors ${
                             activeTab === item.id
-                              ? 'bg-teal-50 text-teal-700'
-                              : 'text-slate-700 hover:bg-slate-50'
+                              ? 'bg-teal-50 text-teal-700 font-semibold'
+                              : 'text-slate-700 hover:bg-slate-100'
                           }`}
                         >
-                          <item.icon size={18} />
+                          <item.icon size={17} />
                           {item.label}
                         </button>
                       ))}
@@ -410,7 +348,7 @@ const Sidebar = ({
                 ))}
               </div>
 
-              <div className="mt-auto pt-4 border-t border-slate-100 flex flex-col gap-1.5">
+              <div className="p-3 border-t border-slate-200 space-y-1">
                 {canInstall && (
                   <button
                     type="button"
@@ -418,28 +356,28 @@ const Sidebar = ({
                       setSidebarOpen(false);
                       handleInstallClick();
                     }}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-teal-700 bg-teal-50 hover:bg-teal-100"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg font-medium text-sm text-teal-700 bg-teal-50 hover:bg-teal-100"
                   >
-                    <Download size={18} /> Install Aplikasi
+                    <Download size={17} /> Install Aplikasi
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => handleSelectTab('settings')}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg font-medium text-sm ${
                     activeTab === 'settings'
-                      ? 'bg-teal-50 text-teal-700'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-teal-50 text-teal-700 font-semibold'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <SettingsIcon size={18} /> Pengaturan
+                  <SettingsIcon size={17} /> Pengaturan
                 </button>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm text-rose-600 hover:bg-rose-50"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg font-medium text-sm text-rose-600 hover:bg-rose-50"
                 >
-                  <LogOut size={18} /> Keluar Sesi
+                  <LogOut size={17} /> Keluar Sesi
                 </button>
               </div>
             </motion.aside>
@@ -450,7 +388,7 @@ const Sidebar = ({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi bawah"
-        className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 lg:hidden flex justify-around items-center h-16 px-2 z-[60] shadow-[0_-4px_12px_-6px_rgba(15,23,42,0.12)] pb-safe"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 lg:hidden flex justify-around items-center h-15 px-2 z-[60] pb-safe"
       >
         {MOBILE_BOTTOM_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
@@ -459,11 +397,11 @@ const Sidebar = ({
               key={item.id}
               type="button"
               onClick={() => handleSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
-                isActive ? 'text-teal-700' : 'text-slate-500 hover:text-slate-700'
+              className={`flex flex-col items-center justify-center w-full py-2 gap-0.5 transition-colors ${
+                isActive ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <item.icon size={20} />
+              <item.icon size={19} />
               <span className="text-[11px] font-semibold">{item.label}</span>
             </button>
           );
@@ -471,9 +409,9 @@ const Sidebar = ({
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="flex flex-col items-center justify-center w-full h-full gap-1 text-slate-500 hover:text-slate-700"
+          className="flex flex-col items-center justify-center w-full py-2 gap-0.5 text-slate-500 hover:text-slate-800"
         >
-          <Menu size={20} />
+          <Menu size={19} />
           <span className="text-[11px] font-semibold">Lainnya</span>
         </button>
       </nav>

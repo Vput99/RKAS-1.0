@@ -4,11 +4,12 @@
 
 :root {
   --bg-main: #f8fafc;
-  --surface-card: rgba(255, 255, 255, 0.92);
-  --surface-border: rgba(226, 232, 240, 0.85);
-  --surface-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.08);
-  --primary-gradient: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+  --surface-card: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-border: #e2e8f0;
+  --surface-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --primary-gradient: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
 }
 
 @layer base {
@@ -32,6 +33,11 @@
   }
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified crisp surface styles (backwards-compatible with existing class names) */
 .glass-card {
   background: var(--surface-card);
   border: 1px solid var(--surface-border);
@@ -39,27 +45,26 @@
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  background: #ffffff;
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--surface-shadow);
 }
 
 .btn-primary-glass {
-  background: var(--primary-gradient);
-  box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.38);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: #0d9488;
+  color: #ffffff;
+  box-shadow: 0 1px 2px 0 rgba(13, 148, 136, 0.25);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-primary-glass:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -8px rgba(13, 148, 136, 0.45);
+  background: #0f766e;
 }
 
 .nav-active-glass {
-  background: rgba(13, 148, 136, 0.1);
+  background: #f0fdfa;
   border-right: 3px solid #0d9488;
-  color: #0d9488;
+  color: #0f766e;
 }
 
 .scrollbar-hide {
@@ -77,8 +82,8 @@
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {

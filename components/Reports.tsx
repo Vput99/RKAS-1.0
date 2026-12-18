@@ -208,36 +208,38 @@ const Reports: React.FC<ReportsProps> = ({ data }) => {
     <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6 pb-10">
       
       {/* Header & Tabs */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-end justify-between bg-white/60 backdrop-blur-xl p-6 rounded-[2rem] border border-white/80 shadow-xl shadow-blue-900/5 relative overflow-hidden">
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-1">
-              <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase tracking-widest rounded-lg border border-indigo-100 flex items-center gap-1"><FileText size={12}/> Pelaporan</span>
+      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pelaporan BOS &amp; Cetak</h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-50 text-teal-700 text-[11px] font-semibold rounded-md border border-teal-200/70">
+              <FileText size={12} /> Pelaporan
+            </span>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight">Laporan & Cetak</h2>
+          <p className="text-sm text-slate-500">Rincian kegiatan, rekapitulasi SPJ bulanan, dan rekonsiliasi bank.</p>
         </div>
-        
+
         {/* Toggle Buttons */}
-        <div className="bg-white/50 backdrop-blur-md p-1.5 rounded-2xl flex overflow-x-auto shadow-sm border border-white/80 relative z-10 mt-4 md:mt-0">
+        <div className="bg-slate-100/90 p-1 rounded-xl flex overflow-x-auto border border-slate-200/80">
             {[
-                { id: 'realization', icon: List, label: 'Rincian Kegiatan', activeClass: 'text-blue-600 bg-white shadow-md border border-blue-100' },
-                { id: 'recap', icon: Table2, label: 'Rekapitulasi SPJ', activeClass: 'text-emerald-600 bg-white shadow-md border border-emerald-100' },
-                { id: 'statement', icon: Upload, label: 'Rekonsiliasi Bank', activeClass: 'text-indigo-600 bg-white shadow-md border border-indigo-100' }
+                { id: 'realization', icon: List, label: 'Rincian Kegiatan', activeClass: 'text-teal-700 bg-white shadow-sm border border-slate-200/60' },
+                { id: 'recap', icon: Table2, label: 'Rekapitulasi SPJ', activeClass: 'text-teal-700 bg-white shadow-sm border border-slate-200/60' },
+                { id: 'statement', icon: Upload, label: 'Rekonsiliasi Bank', activeClass: 'text-teal-700 bg-white shadow-sm border border-slate-200/60' }
             ].map(tab => (
                  <button
                  key={tab.id}
+                 type="button"
                  onClick={() => setActiveTab(tab.id as any)}
-                 className={`relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap overflow-hidden ${
+                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                      activeTab === tab.id 
                      ? tab.activeClass 
-                     : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                     : 'text-slate-600 hover:text-slate-900'
                  }`}
               >
-                 {activeTab === tab.id && <motion.div layoutId="tab-blob" className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-50 -z-10"></motion.div>}
-                 <tab.icon size={16} /> {tab.label}
+                 <tab.icon size={15} /> {tab.label}
               </button>
             ))}
         </div>
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-indigo-400/10 to-transparent rounded-full blur-3xl -z-10 translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
       </motion.div>
 
       {/* Summary Cards */}
